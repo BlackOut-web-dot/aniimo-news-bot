@@ -38,7 +38,7 @@ jobs:
           BOT_MODE: ${{ github.event.inputs.bot_mode || 'NORMAL' }}
         run: python bot.py
 
-          - name: News-Speicher sichern
+      - name: News-Speicher sichern
         if: ${{ github.event.inputs.bot_mode != 'TEST' }}
         run: |
           git config user.name "Aniimo News Bot"

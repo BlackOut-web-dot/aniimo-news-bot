@@ -4,7 +4,17 @@ name: Aniimo News Bot
 on:
   schedule:
     - cron: "*/30 * * * *"
+
   workflow_dispatch:
+    inputs:
+      bot_mode:
+        description: "Bot-Modus auswählen"
+        required: true
+        default: "NORMAL"
+        type: choice
+        options:
+          - NORMAL
+          - TEST
 
 permissions:
   contents: write
@@ -25,9 +35,11 @@ jobs:
       - name: Aniimo News Bot starten
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          BOT_MODE: ${{ github.event.inputs.bot_mode || 'NORMAL' }}
         run: python bot.py
 
       - name: News-Speicher sichern
+        if: ${{ env.BOT_MODE != 'TEST' }}
         run: |
           git config user.name "Aniimo News Bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"

@@ -13,6 +13,9 @@ APP_ID = "4126040"
 YOUTUBE_CHANNEL = "UC2YdJw53sP73T-lffzrqTZA"
 STATE_FILE = "seen_news.json"
 
+# NORMAL oder TEST
+BOT_MODE = os.environ.get("BOT_MODE", "NORMAL").upper()
+
 HEADERS = {"User-Agent": "AniimoNewsBot/1.0"}
 
 
@@ -129,7 +132,6 @@ def get_website_news():
     parser = NewsParser()
     parser.feed(html)
 
-    # Englische Seite als Ausweichquelle
     if not parser.results:
         url = "https://www.aniimo.com/newslist"
         html = fetch(url).decode("utf-8", errors="replace")
@@ -184,6 +186,36 @@ def send_news(item):
         response.read()
 
 
+def send_test_message():
+    payload = {
+        "username": "Aniimo News Bot",
+        "embeds": [{
+            "title": "🧪 Aniimo News Bot – Test erfolgreich!",
+            "description": (
+                "Der Discord-Webhook funktioniert!\n\n"
+                "Der Bot kann Nachrichten in #aniimo-test veröffentlichen.\n\n"
+                "Alle Systeme sind bereit."
+            ),
+            "color": 5793266,
+            "footer": {
+                "text": "Aniimo News Bot • Verbindungstest"
+            }
+        }]
+    }
+
+    request = urllib.request.Request(
+        WEBHOOK_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
+
+    with urllib.request.urlopen(request, timeout=30) as response:
+        response.read()
+
+    print("Discord-Testnachricht erfolgreich gesendet.")
+
+
 def main():
     all_news = []
 
@@ -230,19 +262,10 @@ def main():
 
 
 if __name__ == "__main__":
-    print("=== ANIIMO NEWS BOT TEST ===")
-
-    for name, function in [
-        ("Steam", get_steam_news),
-        ("YouTube", get_youtube_news),
-        ("Webseite", get_website_news)
-    ]:
-        try:
-            news = function()
-            print(f"{name}: {len(news)} Meldungen gefunden.")
-            for item in news[:3]:
-                print("-", item["title"])
-        except Exception as error:
-            print(f"{name}-FEHLER: {error}")
-
-    print("=== TEST BEENDET ===")
+    if BOT_MODE == "TEST":
+        print("=== DISCORD VERBINDUNGSTEST ===")
+        send_test_message()
+        print("=== TEST BEENDET ===")
+    else:
+        print("=== ANIIMO NEWS BOT ===")
+        main()

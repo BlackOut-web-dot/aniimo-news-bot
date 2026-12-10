@@ -230,4 +230,19 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    print("=== ANIIMO NEWS BOT TEST ===")
+
+    for name, function in [
+        ("Steam", get_steam_news),
+        ("YouTube", get_youtube_news),
+        ("Webseite", get_website_news)
+    ]:
+        try:
+            news = function()
+            print(f"{name}: {len(news)} Meldungen gefunden.")
+            for item in news[:3]:
+                print("-", item["title"])
+        except Exception as error:
+            print(f"{name}-FEHLER: {error}")
+
+    print("=== TEST BEENDET ===")
